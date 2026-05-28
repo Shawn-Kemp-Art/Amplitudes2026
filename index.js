@@ -40,7 +40,11 @@ if(new URLSearchParams(window.location.search).get('c')){qcolors = new URLSearch
 var qsize = "2";
 if(new URLSearchParams(window.location.search).get('s')){qsize = new URLSearchParams(window.location.search).get('s')}; //size
 var qcomplexity = R.random_int(1,10);
-if(new URLSearchParams(window.location.search).get('d')){qcomplexity = new URLSearchParams(window.location.search).get('d')}; //size
+if(new URLSearchParams(window.location.search).get('d')){qcomplexity = new URLSearchParams(window.location.search).get('d')}; //complexity 1-10
+
+// Map complexity (d=1-10) to a noise-frequency factor. 5 is neutral (original look); lower = calmer waves, higher = busier/more intricate.
+var complexity = Math.max(1, Math.min(10, parseInt(qcomplexity, 10) || 5));
+var noiseFreq = complexity / 5;
 
 var qorientation =R.random_int(1,2) < 2 ? "portrait" : "landscape";
 var qframecolor = R.random_int(0,3) < 1 ? "White" : R.random_int(1,3) < 2 ? "Mocha" : "Random";
@@ -550,10 +554,11 @@ function circleFrame(z){
 function waveCut(z){
     var lines = new Path();
     var wy=sliceLine;
-    for (wx=0;wx<wide;wx=(wx+Math.floor(noise.get(wx,wy)*100))){
-        wy=sliceLine+Math.floor(50-noise.get(wx,wy)*100)
+    for (wx=0;wx<wide;){
+        wy=sliceLine+Math.floor(50-noise.get(wx*noiseFreq,wy*noiseFreq)*100)
         points = new Point(wx,wy)
         lines.add(points);
+        wx=wx+Math.max(3,Math.floor(noise.get(wx,wy)*100/noiseFreq));
     }
     lines.smooth()
     lines.scale(1+noise.get(z), new Point(wide/2, sliceLine));
@@ -568,10 +573,11 @@ function waveCut(z){
 function squiggleCut(z,centerline){
     var lines = new Path();
     var wy=centerline;
-    for (wx=0;wx<wide;wx=(wx+Math.floor(noise.get(wx/10,wy/9)*100))){
-        wy=centerline+Math.floor(150-noise.get(wx/10,wy/9)*300)
+    for (wx=0;wx<wide;){
+        wy=centerline+Math.floor(150-noise.get(wx/10*noiseFreq,wy/9*noiseFreq)*300)
         points = new Point(wx,wy)
         lines.add(points);
+        wx=wx+Math.max(3,Math.floor(noise.get(wx/10,wy/9)*100/noiseFreq));
     }
     lines.smooth()
     lines.scale(1+noise.get(z), new Point(wide/2, centerline));
