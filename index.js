@@ -291,6 +291,14 @@ var renderTime;
 
     paper.view.autoUpdate = false;
 
+    // Clipper cold-start fix: the very first boolean op (clipUnite/clipSubtract/
+    // clipIntersect) silently returns an empty result if it runs before paper.js has
+    // yielded to the event loop once. Without this, the first layer's frame comes out
+    // empty and the artwork renders one layer short (e.g. 11 of 12). A synchronous
+    // warm-up is NOT enough — the event-loop yield is what primes the engine.
+    paper.view.update();
+    await new Promise(resolve => setTimeout(resolve, 0));
+
     for (z = 0; z < stacks; z++) {
     px=0; py=0;pz=pz+prange;
     
