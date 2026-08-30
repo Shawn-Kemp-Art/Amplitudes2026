@@ -42,6 +42,9 @@ if(new URLSearchParams(window.location.search).get('s')){qsize = new URLSearchPa
 var qcomplexity = R.random_int(1,10);
 if(new URLSearchParams(window.location.search).get('d')){qcomplexity = new URLSearchParams(window.location.search).get('d')}; //complexity 1-10
 
+var qaspect = "4:5";
+if(new URLSearchParams(window.location.search).get('aspect')){qaspect = new URLSearchParams(window.location.search).get('aspect')}; //aspect ratio
+
 // Map complexity (d=1-10) to a noise-frequency factor. 5 is neutral (original look); lower = calmer waves, higher = busier/more intricate.
 var complexity = Math.max(1, Math.min(10, parseInt(qcomplexity, 10) || 5));
 var noiseFreq = complexity / 5;
@@ -53,7 +56,7 @@ var qframetype = R.random_int(1,2) < 1 ? "Circle" : "Square";
 var qcenter = R.random_int(1,1000);
 var qmatwidth = R.random_int(50,75);
 var qnwaves = R.random_int(1,4);
-var qaspectratio = "4:5";
+
 
 //FXparams
 
@@ -80,7 +83,7 @@ definitions = [
         id: "aspectratio",
         name: "Aspect ratio",
         type: "select",
-        default: qaspectratio,
+        default: qaspect,
         options: {options: ["1:1","circle","4:5"]},
         //options: {options: ["1:1", "2:5","3:5","4:5","54:86","296:420"]},
     },
